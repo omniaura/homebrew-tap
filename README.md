@@ -9,7 +9,7 @@ brew tap omniaura/tap
 ### Formulae (CLI tools)
 
 ```bash
-brew install agentflow
+brew install omnisynth
 ```
 
 ### Casks (macOS apps)
@@ -22,5 +22,5 @@ brew install --cask mac-runner
 
 | Name | Type | Description |
 |------|------|-------------|
-| agentflow | Formula | Convenient code generator for AI agents |
+| omnisynth | Formula | OmniSynth CLI: render, check and analyze Strudel code and OmniSynth songs (needs Node; fetches headless Chromium on first render) |
 | mac-runner | Cask | Mac menu bar app for managing GitHub Actions self-hosted runners |
