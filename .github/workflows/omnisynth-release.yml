@@ -1,0 +1,40 @@
+name: Sync OmniSynth release
+
+on:
+  repository_dispatch:
+    types: [omnisynth-release]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Verify the published release and plan the update without writing
+        type: boolean
+        default: true
+  schedule:
+    # Recover missed dispatches and pick up approvals that arrive after a run.
+    - cron: '7,22,37,52 * * * *'
+
+concurrency:
+  group: omnisynth-release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository == 'omniaura/homebrew-tap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Sync the latest verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: python3 scripts/sync-omnisynth.py
