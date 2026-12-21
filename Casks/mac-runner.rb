@@ -1,11 +1,11 @@
 cask "mac-runner" do
-  version "1.25.1"
-  sha256 "2c20b7f9633a52a26732bdfdb038d8af731d1f133e4463acbd74557bc2572331"
+  version "1.26.0"
+  sha256 "01471033bb6c78116f0be963d6278abe6be37c87eb17ee6f90629a083e8d5649"
 
-  url "https://github.com/omniaura/mac-runner/releases/download/v#{version}/MacRunner-#{version}.zip"
+  url "https://github.com/ditto-assistant/mac-runner/releases/download/v#{version}/MacRunner-#{version}.zip"
   name "Mac Runner"
   desc "Menu bar app for managing GitHub Actions self-hosted runners"
-  homepage "https://github.com/omniaura/mac-runner"
+  homepage "https://github.com/ditto-assistant/mac-runner"
 
   depends_on macos: :ventura
 
@@ -44,7 +44,7 @@ cask "mac-runner" do
     3. Click the runner icon in the menu bar and add a runner
     4. Or use the CLI: mac-runner add owner/repo --name my-runner
 
-    For help: https://github.com/omniaura/mac-runner
+    For help: https://github.com/ditto-assistant/mac-runner
 
     To uninstall, run this first:
 
