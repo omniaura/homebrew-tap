@@ -1,8 +1,8 @@
 cask "omnisynth-app" do
   arch arm: "arm64"
 
-  version "0.15.0"
-  sha256 "8fb30c1875f31146944aa29b82f6e358801528986e3075ac0d4ef4d43b025cca"
+  version "0.15.2"
+  sha256 "aeead62e356005cb330fd41b7092c0436fddbd14b6ce860ad3951f7476a57877"
 
   url "https://github.com/omniaura/omnisynth/releases/download/v#{version}/OmniSynth-#{version}-mac-#{arch}.zip"
   name "OmniSynth"
