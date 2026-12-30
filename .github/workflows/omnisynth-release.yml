@@ -3,8 +3,6 @@ name: Sync OmniSynth release
 on:
   repository_dispatch:
     types: [omnisynth-release]
-  check_run:
-    types: [completed]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -12,24 +10,20 @@ on:
         type: boolean
         default: true
   schedule:
-    # Recover missed dispatches and pick up approvals that arrive after a run.
+    # Recover missed dispatches and approvals that arrive after a run gives up.
+    # GitHub can delay this for hours, so a run also waits for its own review.
     - cron: '7,22,37,52 * * * *'
 
 permissions: {}
 
 jobs:
   sync:
-    if: >-
-      github.repository == 'omniaura/homebrew-tap' && github.ref == 'refs/heads/main' &&
-      (github.event_name != 'check_run' ||
-       (github.event.check_run.app.slug == 'ditto-code' &&
-        github.event.check_run.name == 'Ditto Review' &&
-        github.event.check_run.conclusion == 'success'))
+    if: github.repository == 'omniaura/homebrew-tap' && github.ref == 'refs/heads/main'
     concurrency:
       group: omnisynth-release
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: write

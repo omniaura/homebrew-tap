@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -19,6 +20,8 @@ CASK = "Casks/omnisynth-app.rb"
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 DIGEST = r"[0-9a-f]{64}"
 RELEASE_URL = f"https://github.com/{SOURCE}/releases"
+POLL_SECONDS = 20
+WAIT_SECONDS = 15 * 60
 
 
 def require(condition, message):
@@ -209,6 +212,7 @@ def open_update(branch, version, base, updates):
 
 
 def reconcile(dry_run):
+    """Take the next step. Return True while the update waits for a review or a retry."""
     release = api(f"repos/{SOURCE}/releases/latest")
     version, cli, archive = release_data(release)
     current = {path: Path(path).read_text() for path in (FORMULA, CASK)}
@@ -231,7 +235,7 @@ def reconcile(dry_run):
     if not matches:
         pr = open_update(branch, version, base, updates)
         print(f"Opened {pr['html_url']}; waiting for Ditto.")
-        return
+        return True
     require(len(matches) == 1, "Multiple pull requests found for this version")
     pr = matches[0]
     if pr["state"] != "open":
@@ -245,25 +249,35 @@ def reconcile(dry_run):
     merge_state = None if pr["draft"] else reviewed_merge_state(number, head)
     if merge_state not in {"BEHIND", "CLEAN"}:
         print(f"Waiting for current-head Ditto approval and green checks on {pr['html_url']}.")
-        return
+        return True
     if release_identity(api(f"repos/{SOURCE}/releases/latest")) != release_identity(release):
         print("The latest OmniSynth release changed during verification. Leaving this PR open.")
-        return
+        return True
     if api(f"repos/{TAP}/git/ref/heads/main")["object"]["sha"] != base:
-        print("Tap main changed during verification. The next run will recheck the PR.")
-        return
+        print("Tap main changed during verification. Rechecking the PR.")
+        return True
     if merge_state == "BEHIND":
         api(f"repos/{TAP}/pulls/{number}/update-branch", method="PUT", data={"expected_head_sha": head})
         print(f"Updated {pr['html_url']} from main; waiting for review of its new head.")
-        return
+        return True
     merged = api(f"repos/{TAP}/pulls/{number}/merge", method="PUT",
                  data={"sha": head, "merge_method": "squash"})
     require(merged["merged"], "GitHub did not merge the approved release PR")
     print(f"Merged {pr['html_url']} at {merged['sha']}.")
 
 
+def sync(dry_run):
+    # A review of a branch that Actions pushed can't start this workflow, and
+    # GitHub often delays the schedule for hours. Stay for the review instead.
+    deadline = time.monotonic() + WAIT_SECONDS
+    while reconcile(dry_run) and time.monotonic() < deadline:
+        time.sleep(POLL_SECONDS)
+        run("git", "fetch", "--quiet", "origin", "main")
+        run("git", "reset", "--quiet", "--hard", "FETCH_HEAD")
+
+
 if __name__ == "__main__":
     try:
-        reconcile(os.environ.get("DRY_RUN", "true") != "false")
+        sync(os.environ.get("DRY_RUN", "true") != "false")
     except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"OmniSynth tap sync failed: {error}")
