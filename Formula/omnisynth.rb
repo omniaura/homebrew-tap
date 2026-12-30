@@ -3,8 +3,8 @@ class Omnisynth < Formula
 
   desc "Command-line renderer and analyzer for Strudel code and OmniSynth songs"
   homepage "https://github.com/omniaura/omnisynth"
-  url "https://github.com/omniaura/omnisynth/releases/download/v0.29.3/omnisynth-cli-0.29.3.tar.gz"
-  sha256 "c276c987c68e0ea9d844af009b14f725073feb872b137f60e2cdefc447e85ddc"
+  url "https://github.com/omniaura/omnisynth/releases/download/v0.29.4/omnisynth-cli-0.29.4.tar.gz"
+  sha256 "48626a67068416265b7524d413d54bf6d9c841baaa563bcb37b18588cb47c332"
   license "AGPL-3.0-only"
 
   depends_on "node"
