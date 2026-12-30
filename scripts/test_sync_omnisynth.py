@@ -121,6 +121,29 @@ class TapSyncTest(unittest.TestCase):
             self.assertEqual(branches[0], branches[1])
             self.assertNotEqual(branches[1], branches[2])
 
+    def test_waits_for_the_review_from_a_fresh_main_and_then_stops(self):
+        for steps, slept in [([True, True, None], 2), ([None], 0)]:
+            with (
+                self.subTest(steps=steps),
+                patch.object(sync, "reconcile", side_effect=steps) as reconcile,
+                patch.object(sync, "run") as run,
+                patch.object(sync.time, "sleep") as sleep,
+            ):
+                sync.sync(dry_run=False)
+                self.assertEqual(len(steps), reconcile.call_count)
+                self.assertEqual(slept, sleep.call_count)
+                self.assertEqual(slept, sum("reset" in call.args for call in run.call_args_list))
+
+    def test_gives_up_waiting_at_the_deadline(self):
+        with (
+            patch.object(sync, "reconcile", return_value=True) as reconcile,
+            patch.object(sync, "run"),
+            patch.object(sync.time, "sleep"),
+            patch.object(sync.time, "monotonic", side_effect=[0, 1, sync.WAIT_SECONDS]),
+        ):
+            sync.sync(dry_run=False)
+            self.assertEqual(2, reconcile.call_count)
+
 
 if __name__ == "__main__":
     unittest.main()
