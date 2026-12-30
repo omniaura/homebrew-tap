@@ -1,6 +1,6 @@
 cask "mac-runner" do
-  version "1.31.2"
-  sha256 "d0ed6454e2df9a1c8496f462708f376f197d206a1acaf53945ca19dbaa160b3e"
+  version "1.31.3"
+  sha256 "a79015799b3413e9dca991fa1f53d88c2072ae17bbaf478f6a97c99f7a6b31c6"
 
   url "https://github.com/ditto-assistant/mac-runner/releases/download/v#{version}/MacRunner-#{version}.zip"
   name "Mac Runner"
